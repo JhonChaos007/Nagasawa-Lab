@@ -1,0 +1,252 @@
+---
+/**
+ * GAME 詳細ページ（全作品共通テンプレート）
+ * src/data/works.ts の内容から /works/work-1 〜 /works/work-10 を自動生成します。
+ *
+ * 表示順：
+ *   ① タイトル／キャッチコピー
+ *   ② ゲーム本体（埋め込み）または サムネイル＋PLAY
+ *   ③ About（作品紹介）
+ *   ④ 操作方法（PC／スマホを並べて表示）
+ *   ⑤ ルール
+ *   ⑥ 制作メモ
+ *   ⑦ 前後の作品ナビ
+ */
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { works, pad, getNeighbors, type Work } from "../../data/works";
+
+export function getStaticPaths() {
+  return works.map((work) => ({ params: { slug: work.slug }, props: { work } }));
+}
+
+const { work } = Astro.props as { work: Work };
+const { newer, older } = getNeighbors(work.slug);
+const { play, controls, rules, notes } = work;
+const hasControls = !!(controls?.pc?.length || controls?.sp?.length);
+const PlayIcon = `<svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg>`;
+---
+
+<BaseLayout title={work.title} description={work.tagline ?? work.description[0]}>
+  <article class="container-lab pt-12 sm:pt-20">
+    <!-- ① タイトル -->
+    <div class="hide-on-landscape">
+      <nav class="reveal label" aria-label="パンくずリスト">
+        <a href="/works" class="hover:text-accent">Game</a>
+        <span class="mx-2 opacity-50">/</span>
+        <span>No.{pad(work.no)}</span>
+      </nav>
+
+      <header class="mt-8">
+        <p class="eyebrow reveal reveal-d1">{work.no}作目</p>
+        <h1 class="reveal reveal-d1 mt-4 font-display text-[clamp(2.2rem,6.5vw,4.8rem)] leading-[1.1] font-extrabold tracking-tight">
+          {work.title}
+        </h1>
+        {work.tagline && <p class="reveal reveal-d2 mt-5 max-w-3xl text-lg text-soft">{work.tagline}</p>}
+      </header>
+    </div>
+
+    <!-- ② ゲーム本体 -->
+    <section class="reveal reveal-d3 mt-10" aria-label="ゲーム">
+      {
+        play.notice && (
+          <p class="hide-on-landscape mb-4 inline-flex items-center gap-3 rounded-full border border-accent/40 bg-accent/10 px-4 py-2 text-sm text-accent">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="2" y="6" width="20" height="12" rx="2" />
+              <path d="M18 12h.01" />
+            </svg>
+            {play.notice}
+          </p>
+        )
+      }
+
+      {
+        play.mode === "embed" ? (
+          <div class="game-embed">
+            <iframe src={play.url} title={`${work.title}（ゲーム本体）`} allow="fullscreen; autoplay" allowfullscreen scrolling="no" loading="lazy" />
+          </div>
+        ) : (
+          <a href={play.url} target="_blank" rel="noopener" class="play-thumb group">
+            <img src={work.image} alt={`${work.title} のゲーム画面`} />
+            <span class="play-thumb__btn btn-primary">
+              <Fragment set:html={PlayIcon} />
+              Play
+            </span>
+          </a>
+        )
+      }
+
+      <div class="hide-on-landscape mt-4 flex flex-wrap items-center justify-between gap-4">
+        {play.hint ? <p class="text-sm text-muted">※ {play.hint}</p> : <span />}
+        <div class="flex flex-wrap gap-3">
+          {
+            play.altLink && (
+              <a href={play.altLink.url} target="_blank" rel="noopener" class="btn-ghost">
+                {play.altLink.label} <span class="arrow">↗</span>
+              </a>
+            )
+          }
+          {
+            play.mode === "link" && (
+              <a href={play.url} target="_blank" rel="noopener" class="btn-primary">
+                <Fragment set:html={PlayIcon} />
+                Play
+              </a>
+            )
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- ③〜⑥ 本文 -->
+    <div class="hide-on-landscape mt-20 space-y-16">
+      {
+        work.description.length > 0 && (
+          <section class="detail-row">
+            <h2 class="eyebrow">About</h2>
+            <div class="prose-lab max-w-3xl">
+              {work.description.map((p) => (
+                <p>{p}</p>
+              ))}
+            </div>
+          </section>
+        )
+      }
+
+      {
+        hasControls && (
+          <section class="detail-row">
+            <h2 class="eyebrow">Controls</h2>
+            <div class="grid gap-4 md:grid-cols-2">
+              {[
+                { key: "PC", label: "PC", items: controls?.pc },
+                { key: "SP", label: "スマートフォン", items: controls?.sp },
+              ]
+                .filter((c) => c.items?.length)
+                .map((c) => (
+                  <div class="rounded-2xl border border-line bg-surface p-6">
+                    <p class="label mb-4 flex items-center gap-3">
+                      <span class="rounded-md border border-line px-2 py-0.5 text-paper">{c.key}</span>
+                      {c.label}
+                    </p>
+                    <dl class="divide-y divide-line">
+                      {c.items!.map((it) => (
+                        <div class="grid gap-1 py-3 sm:grid-cols-[9.5rem_1fr] sm:gap-4">
+                          <dt class="text-sm font-bold text-paper">{it.label}</dt>
+                          <dd class="text-sm text-soft">{it.text}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                ))}
+            </div>
+          </section>
+        )
+      }
+
+      {
+        rules && rules.length > 0 && (
+          <section class="detail-row">
+            <h2 class="eyebrow">Rules</h2>
+            <div class="grid gap-x-10 gap-y-8 md:grid-cols-2">
+              {rules.map((g, i) => (
+                <div>
+                  {g.heading && (
+                    <h3 class="mb-3 flex items-baseline gap-3 font-bold">
+                      <span class="font-mono text-xs text-accent">{pad(i + 1)}</span>
+                      {g.heading}
+                    </h3>
+                  )}
+                  <ul class="dash-list text-sm leading-[1.9] text-soft">
+                    {g.items.map((t) => (
+                      <li>{t}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </section>
+        )
+      }
+
+      {
+        notes && notes.length > 0 && (
+          <section class="detail-row">
+            <h2 class="eyebrow">Notes</h2>
+            <ul class="dash-list max-w-3xl text-sm text-muted">
+              {notes.map((n) => (
+                <li>{n}</li>
+              ))}
+            </ul>
+          </section>
+        )
+      }
+    </div>
+
+    <!-- ⑦ 前後ナビ -->
+    <nav class="hide-on-landscape mt-24 grid border-y border-line sm:grid-cols-2" aria-label="ほかの作品">
+      {
+        older ? (
+          <a href={`/works/${older.slug}`} class="group block py-8 sm:pr-8">
+            <span class="label">← Prev / No.{pad(older.no)}</span>
+            <span class="mt-2 block font-display text-xl font-bold transition-colors group-hover:text-accent">{older.title}</span>
+          </a>
+        ) : (
+          <span class="hidden sm:block" />
+        )
+      }
+      {
+        newer && (
+          <a href={`/works/${newer.slug}`} class="group block border-t border-line py-8 text-right sm:border-t-0 sm:border-l sm:pl-8">
+            <span class="label">Next / No.{pad(newer.no)} →</span>
+            <span class="mt-2 block font-display text-xl font-bold transition-colors group-hover:text-accent">{newer.title}</span>
+          </a>
+        )
+      }
+    </nav>
+    <div class="hide-on-landscape mt-10 text-center">
+      <a href="/works" class="btn-ghost">All games <span class="arrow">→</span></a>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .detail-row {
+    display: grid;
+    gap: 1.25rem;
+  }
+  @media (min-width: 1024px) {
+    .detail-row {
+      grid-template-columns: 180px 1fr;
+      gap: 3rem;
+    }
+    .detail-row > h2 {
+      padding-top: 0.35rem;
+      align-self: start;
+    }
+  }
+  .play-thumb {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: 16px;
+    border: 1px solid var(--color-line);
+  }
+  .play-thumb img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), filter 0.4s ease;
+  }
+  .play-thumb:hover img {
+    transform: scale(1.03);
+    filter: brightness(0.7);
+  }
+  .play-thumb__btn {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50%;
+    padding: 1.1rem 2rem;
+    box-shadow: 0 10px 40px -10px rgb(0 0 0 / 0.8);
+  }
+</style>

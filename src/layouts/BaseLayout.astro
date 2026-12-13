@@ -1,36 +1,99 @@
 ---
+/**
+ * サイト共通レイアウト
+ * - CSS はここで 1 回だけ import（各ページで <link> しない）
+ * - props：title / description / ogImage（旧版と同じ名前なので呼び出し側はそのまま使える）
+ */
 import "../styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: string;
+}
+
 const {
-  title = "Nagasawa Lab",
-  description = "",
+  title,
+  description = "Kyosuke Nagasawa の個人制作アーカイブ — Game / Music / Review",
   ogImage = "/ogp.png",
 } = Astro.props;
+
+const pageTitle = title && title !== "Nagasawa Lab" ? `${title} | Nagasawa Lab` : "Nagasawa Lab";
+
+const path = Astro.url.pathname;
+const active = path.startsWith("/works") ? "game" : path.startsWith("/music") ? "music" : path.startsWith("/review") ? "review" : undefined;
+
+const nav = [
+  { key: "game", no: "01", label: "Game", href: "/works" },
+  { key: "music", no: "02", label: "Music", href: "/music" },
+  { key: "review", no: "03", label: "Review", href: "/review" },
+];
+const year = new Date().getFullYear();
 ---
 
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
-<head>
-  <meta charset="UTF-8" />
-  <title>{title}</title>
-  <meta name="description" content={description} />
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={new URL(ogImage, Astro.url).href} />
+    <meta property="og:url" content={Astro.url.href} />
+    <meta name="theme-color" content="#0c0c0e" />
 
-  <meta property="og:title" content={title} />
-  <meta property="og:description" content={description} />
-  <meta property="og:image" content={ogImage} />
-  <meta property="og:url" content={Astro.url.href} />
-</head>
+    <!-- 外部フォント（Google Fonts）。自作CSSの <link> 読み込みとは別物なのでOK -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@500;700&family=Syne:wght@600;700;800&display=swap"
+    />
+  </head>
 
+  <body class="lab-bg">
+    <header class="site-header sticky top-0 z-50 border-b border-line bg-ink/80 backdrop-blur-md">
+      <div class="container-lab flex h-16 items-center justify-between">
+        <a href="/" class="font-mono text-[0.8rem] tracking-[0.2em] uppercase" aria-label="Nagasawa Lab トップへ">
+          Nagasawa<span class="text-accent">/</span>Lab
+        </a>
+        <nav aria-label="メインメニュー">
+          <ul class="flex items-center gap-5 sm:gap-8">
+            {
+              nav.map((n) => (
+                <li>
+                  <a
+                    href={n.href}
+                    aria-current={active === n.key ? "page" : undefined}
+                    class:list={[
+                      "flex items-baseline gap-1.5 font-mono text-[0.78rem] uppercase tracking-[0.14em] transition-colors",
+                      active === n.key ? "text-accent" : "text-muted hover:text-paper",
+                    ]}
+                  >
+                    <span class="hidden text-[0.65rem] opacity-60 sm:inline">{n.no}</span>
+                    {n.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </div>
+    </header>
 
-  <body>
-    <nav class="nav">
-  <a href="/" class="nav-link">Home</a>
-  <a href="/works" class="nav-link">Game</a>
-  <a href="/music" class="nav-link">Music</a>
-  <a href="/review" class="nav-link">Review</a>
-    </nav>
-
-    <main class="page">
+    <main>
       <slot />
     </main>
+
+    <footer class="site-footer mt-32 border-t border-line">
+      <div class="container-lab flex flex-col gap-4 py-10 sm:flex-row sm:items-center sm:justify-between">
+        <p class="display text-2xl">Nagasawa<span class="text-accent">.</span>Lab</p>
+        <p class="label">© {year} Kyosuke Nagasawa — Game / Music / Review</p>
+      </div>
+    </footer>
   </body>
 </html>

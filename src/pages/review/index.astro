@@ -1,36 +1,93 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import { reviewYears } from "../../data/reviews";
 
-const works = [
-  {
-    id: "2025",
-    title: "",
-    desc: "110本視聴",
-    thumbText: "2025年",
-  },
-  {
-    id: "2024",
-    title: "",
-    desc: "61本視聴",
-    thumbText: "2024年",
-  },
-];
+const total = reviewYears.reduce((s, y) => s + y.count, 0);
 ---
 
 <BaseLayout title="Review">
-  <!-- ★ ここに review クラスを付ける -->
-  <section class="works-grid review">
-    {works.map(work => (
-      <a href={`/review/${work.id}`} class="work-card">
-        <div class="work-thumb text-thumb">
-          <div class="thumb-main">{work.thumbText}</div>
+  <section class="container-lab pt-16 sm:pt-24">
+    <p class="eyebrow reveal">03 — Review</p>
+    <div class="mt-6 flex flex-wrap items-end justify-between gap-6">
+      <h1 class="page-title reveal reveal-d1">Review</h1>
+      <p class="reveal reveal-d2 font-mono text-sm text-muted">
+        <span class="text-3xl text-paper">{total}</span> films
+      </p>
+    </div>
+    <p class="reveal reveal-d2 mt-6 max-w-xl text-soft">その年に観た映画の中から、特に印象深かった作品をランキング形式でまとめています。</p>
+  </section>
 
-          <div class="thumb-meta">
-            <div class="thumb-title">{work.title}</div>
-            <div class="thumb-desc">{work.desc}</div>
-          </div>
-        </div>
-      </a>
-    ))}
+  <section class="container-lab mt-14">
+    <ul class="grid gap-5 md:grid-cols-2">
+      {
+        reviewYears.map((y, i) => (
+          <li>
+            <a href={`/review/${y.year}`} class:list={["year-card group", { latest: i === 0 }]}>
+              <span class="label flex items-center justify-between">
+                <span>{i === 0 ? "Latest" : "Archive"}</span>
+                <span>Top {y.ranking.length}</span>
+              </span>
+              <span class="year">{y.year}</span>
+              <span class="block">
+                <span class="label mb-2 block">No.1</span>
+                <span class="block truncate font-serif text-lg text-paper">{y.ranking[0]?.title}</span>
+              </span>
+              <span class="flex items-end justify-between gap-4 border-t border-line pt-5">
+                <span>
+                  <span class="font-display text-4xl font-bold">{y.count}</span>
+                  <span class="ml-2 text-sm text-muted">本視聴</span>
+                </span>
+                <span class="label transition-colors group-hover:text-accent">
+                  Read <span class="arrow">→</span>
+                </span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
   </section>
 </BaseLayout>
+
+<style>
+  .year-card {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    padding: clamp(22px, 3vw, 34px);
+    border: 1px solid var(--color-line);
+    border-radius: 16px;
+    background: var(--color-surface);
+    overflow: hidden;
+    transition: border-color 0.3s ease, transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .year-card.latest {
+    background:
+      radial-gradient(500px 260px at 100% 0%, rgb(228 255 74 / 0.12), transparent 70%),
+      var(--color-surface);
+  }
+  .year-card:hover {
+    border-color: rgb(228 255 74 / 0.45);
+    transform: translateY(-4px);
+  }
+  .year {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(4.5rem, 12vw, 8rem);
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    color: transparent;
+    -webkit-text-stroke: 1px rgb(237 237 234 / 0.55);
+    transition: color 0.4s ease, -webkit-text-stroke-color 0.4s ease;
+  }
+  .year-card:hover .year {
+    color: var(--color-paper);
+    -webkit-text-stroke-color: transparent;
+  }
+  @media (hover: none) {
+    .year {
+      color: var(--color-paper);
+      -webkit-text-stroke-color: transparent;
+    }
+  }
+</style>

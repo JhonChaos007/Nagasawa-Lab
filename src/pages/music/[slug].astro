@@ -1,0 +1,75 @@
+---
+/**
+ * MUSIC 詳細ページ（共通テンプレート）
+ * src/data/music.ts から /music/music-1 〜 music-4 を自動生成します。
+ */
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { tracks, listedTracks, type Track } from "../../data/music";
+
+export function getStaticPaths() {
+  return tracks.map((track) => ({ params: { slug: track.slug }, props: { track } }));
+}
+
+const { track } = Astro.props as { track: Track };
+const vimeoSrc = `https://player.vimeo.com/video/${track.vimeoId}?badge=0&autopause=0&player_id=0&app_id=58479`;
+
+// 一覧に出ている曲どうしで前後ナビ（一覧外の曲はナビなし）
+const i = listedTracks.findIndex((t) => t.slug === track.slug);
+const prev = i > 0 ? listedTracks[i - 1] : undefined;
+const next = i >= 0 && i < listedTracks.length - 1 ? listedTracks[i + 1] : undefined;
+---
+
+<BaseLayout title={track.title} description={track.description[0]}>
+  <article class="container-lab pt-12 sm:pt-20">
+    <nav class="reveal label" aria-label="パンくずリスト">
+      <a href="/music" class="hover:text-accent">Music</a>
+      <span class="mx-2 opacity-50">/</span>
+      <span>Track</span>
+    </nav>
+
+    <header class="mt-8">
+      <p class="eyebrow reveal reveal-d1">Track</p>
+      <h1 class="reveal reveal-d1 mt-4 font-display text-[clamp(2.4rem,7vw,5.2rem)] leading-[1.05] font-extrabold tracking-tight">{track.title}</h1>
+    </header>
+
+    <div class="reveal reveal-d2 video-embed mt-10">
+      <iframe
+        src={vimeoSrc}
+        title={track.title}
+        allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
+        referrerpolicy="strict-origin-when-cross-origin"
+        loading="lazy"></iframe>
+    </div>
+
+    <section class="mt-16 grid gap-5 lg:grid-cols-[180px_1fr] lg:gap-12">
+      <h2 class="eyebrow self-start lg:pt-1">About</h2>
+      <div class="prose-lab max-w-3xl">
+        {track.description.map((p) => <p>{p}</p>)}
+      </div>
+    </section>
+
+    {
+      (prev || next) && (
+        <nav class="mt-24 grid border-y border-line sm:grid-cols-2" aria-label="ほかの曲">
+          {prev ? (
+            <a href={`/music/${prev.slug}`} class="group block py-8 sm:pr-8">
+              <span class="label">← Prev</span>
+              <span class="mt-2 block font-display text-xl font-bold transition-colors group-hover:text-accent">{prev.title}</span>
+            </a>
+          ) : (
+            <span class="hidden sm:block" />
+          )}
+          {next && (
+            <a href={`/music/${next.slug}`} class="group block border-t border-line py-8 text-right sm:border-t-0 sm:border-l sm:pl-8">
+              <span class="label">Next →</span>
+              <span class="mt-2 block font-display text-xl font-bold transition-colors group-hover:text-accent">{next.title}</span>
+            </a>
+          )}
+        </nav>
+      )
+    }
+    <div class="mt-10 text-center">
+      <a href="/music" class="btn-ghost">All tracks <span class="arrow">→</span></a>
+    </div>
+  </article>
+</BaseLayout>

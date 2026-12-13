@@ -1,82 +1,38 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import WorkCard from "../../components/WorkCard.astro";
+import { works, pad } from "../../data/works";
 
-const works = [
-  {
-    id: "work-10",
-    title: "人事道",
-    desc: "10作目",
-    image: "/images/work-10.jpg",
-  },
-  {
-    id: "work-9",
-    title: "カルガモ親子の旅",
-    desc: "9作目",
-    image: "/images/work-9.jpg",
-  },
-  {
-    id: "work-8",
-    title: "Home Run Derby",
-    desc: "8作目",
-    image: "/images/work-8.jpg",
-  },
-  {
-    id: "work-7",
-    title: "居合道（IAI-DO）",
-    desc: "7作目",
-    image: "/images/work-7.jpg",
-  },
-  {
-    id: "work-6",
-    title: "Neon Horizon",
-    desc: "6作目",
-    image: "/images/work-6.jpg",
-  },
-  {
-    id: "work-5",
-    title: "Cosmic Collector",
-    desc: "5作目",
-    image: "/images/work-5.jpg",
-  },
-  {
-    id: "work-4",
-    title: "Jugring Boy",
-    desc: "4作目",
-    image: "/images/work-4.jpg",
-  },
-  {
-    id: "work-3",
-    title: "LEAP BEYOND",
-    desc: "3作目",
-    image: "/images/work-3.jpg",
-  },
-  {
-    id: "work-2",
-    title: "CREEPY BIRD NAGASAWA",
-    desc: "2作目",
-    image: "/images/work-2.jpg",
-  },
-  {
-    id: "work-1",
-    title: "飛べ！ナガサワ・アホウドリ",
-    desc: "1作目",
-    image: "/images/work-1.jpg",
-  },
-];
+const [latest, ...rest] = works;
 ---
 
 <BaseLayout title="Game">
-  <section class="works-grid">
-    {works.map(work => (
-      <a href={`/works/${work.id}`} class="work-card">
-  <div class="work-thumb">
-    <img src={work.image} alt={work.title} />
-    <div class="work-overlay">
-      <h3>{work.title}</h3>
-      <p>{work.desc}</p>
+  <section class="container-lab pt-16 sm:pt-24">
+    <p class="eyebrow reveal">01 — Game</p>
+    <div class="mt-6 flex flex-wrap items-end justify-between gap-6">
+      <h1 class="page-title reveal reveal-d1">Game</h1>
+      <p class="reveal reveal-d2 font-mono text-sm text-muted">
+        <span class="text-3xl text-paper">{pad(works.length)}</span> works
+      </p>
     </div>
-  </div>
-</a>
-    ))}
+    <p class="reveal reveal-d2 mt-6 max-w-xl text-soft">個人で制作したブラウザゲームのアーカイブです。PC・スマホのブラウザでそのまま遊べます。</p>
+  </section>
+
+  <section class="container-lab mt-16">
+    <p class="label mb-4">Latest</p>
+    <WorkCard work={latest} featured />
+  </section>
+
+  <section class="container-lab mt-14">
+    <p class="label mb-4">Archive</p>
+    <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        rest.map((w) => (
+          <li>
+            <WorkCard work={w} />
+          </li>
+        ))
+      }
+    </ul>
   </section>
 </BaseLayout>
