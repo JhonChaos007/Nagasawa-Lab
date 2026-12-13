@@ -22,10 +22,11 @@ const sections = [
       <img src="/profile.jpg" alt="" width="44" height="44" class="reveal h-11 w-11 rounded-full border border-line object-cover" />
       <p class="eyebrow reveal">Portfolio — Kyosuke Nagasawa</p>
     </div>
-    <h1 class="display reveal reveal-d1 mt-8 text-[clamp(3.4rem,13vw,10.5rem)]">
-      Nagasawa<br /><span class="text-accent">Lab</span><span class="text-muted">.</span>
-    </h1>
-    <div class="reveal reveal-d2 mt-10 flex flex-wrap items-center gap-x-10 gap-y-4">
+    <div class="hero-logo-wrap">
+      <h1 class="hero-logo display reveal reveal-d1 mt-8">
+        Nagasawa<br /><span class="text-accent">Lab</span><span class="text-muted">.</span>
+      </h1>
+    </div>    <div class="reveal reveal-d2 mt-10 flex flex-wrap items-center gap-x-10 gap-y-4">
       <p class="max-w-md text-soft">ゲーム、音楽、映画レビュー。<br />つくったもの・観たものの記録。</p>
       <p class="label">Game / Music / Review</p>
     </div>
@@ -87,5 +88,14 @@ const sections = [
     .index-row:hover {
       padding-left: 18px;
     }
+  }
+  /* ロゴ：画面幅ではなく「表示枠の幅」を基準にサイズを決める＝はみ出さない */
+  .hero-logo-wrap {
+    container-type: inline-size;
+  }
+  .hero-logo {
+    font-size: min(10.5rem, 15cqi);
+    white-space: nowrap;
+    padding-right: 0.04em; /* W の右端の食い込み対策 */
   }
 </style>
