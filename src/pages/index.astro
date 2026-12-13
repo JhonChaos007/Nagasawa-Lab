@@ -94,8 +94,24 @@ const sections = [
     container-type: inline-size;
   }
   .hero-logo {
-    font-size: min(10.5rem, 15cqi);
+    font-size: min(10.5rem, 11cqi);
     white-space: nowrap;
     padding-right: 0.04em; /* W の右端の食い込み対策 */
   }
 </style>
+<script>
+  // ロゴが枠からはみ出す場合だけ、実測して文字サイズを縮める
+  function fitHeroLogo() {
+    document.querySelectorAll<HTMLElement>(".hero-logo").forEach((el) => {
+      el.style.fontSize = "";
+      const box = el.parentElement!.clientWidth;
+      const text = el.scrollWidth;
+      if (text > box) {
+        const size = parseFloat(getComputedStyle(el).fontSize);
+        el.style.fontSize = `${(size * box) / text * 0.98}px`;
+      }
+    });
+  }
+  document.fonts.ready.then(fitHeroLogo);
+  window.addEventListener("resize", fitHeroLogo);
+</script>
