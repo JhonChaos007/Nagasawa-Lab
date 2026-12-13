@@ -17,6 +17,8 @@ export interface Spec {
 export interface RuleGroup {
   heading?: string;
   items: string[];
+  notes?: string[]; // 制作メモ・既知の不具合など
+  video?: { youtubeId: string; title?: string }; // YouTube 動画（任意）
 }
 export interface Work {
   no: number;
@@ -55,6 +57,7 @@ export const works: Work[] = [
       mode: "link",
       url: "https://jhonchaos007.github.io/HR-MANAGEMENT-SIMULATION-JINJI-DO/",
     },
+    video: { youtubeId: "TdqHAgckB30", title: "人事道 紹介動画" },
   },
   {
     no: 9,
