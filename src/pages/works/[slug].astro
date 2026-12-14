@@ -21,7 +21,8 @@ export function getStaticPaths() {
 
 const { work } = Astro.props as { work: Work };
 const { newer, older } = getNeighbors(work.slug);
-const { play, controls, rules, notes, video } = work;
+const { play, controls, rules, notes, video, videos } = work;
+const movieList = [...(video ? [video] : []), ...(videos ?? [])];
 const hasControls = !!(controls?.pc?.length || controls?.sp?.length);
 const PlayIcon = `<svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M0 0L12 7L0 14Z" fill="currentColor"/></svg>`;
 ---
@@ -112,18 +113,25 @@ const PlayIcon = `<svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="t
         )
       }
       {
-        video && (
+        movieList.length > 0 && (
           <section class="detail-row">
             <h2 class="eyebrow">Movie</h2>
-            <div class="video-embed max-w-4xl">
-              <iframe
-                src={`https://www.youtube-nocookie.com/embed/${video.youtubeId}?rel=0`}
-                title={video.title ?? `${work.title} 動画`}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                referrerpolicy="strict-origin-when-cross-origin"
-                allowfullscreen
-                loading="lazy"
-              />
+            <div class="grid gap-8">
+              {movieList.map((v) => (
+                <figure>
+                  <div class="video-embed max-w-4xl">
+                    <iframe
+                      src={`https://www.youtube-nocookie.com/embed/${v.youtubeId}?rel=0`}
+                      title={v.title ?? `${work.title} 動画`}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      referrerpolicy="strict-origin-when-cross-origin"
+                      allowfullscreen
+                      loading="lazy"
+                    />
+                  </div>
+                  {movieList.length > 1 && v.title && <figcaption class="label mt-3">{v.title}</figcaption>}
+                </figure>
+              ))}
             </div>
           </section>
         )
